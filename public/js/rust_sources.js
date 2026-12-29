@@ -1,0 +1,195 @@
+// Rust libretv-core 空壳数据源管理桥接模块
+(function () {
+    function getTauriInvoke() {
+        if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+            return window.__TAURI__.core.invoke;
+        }
+        return null;
+    }
+
+    function notify(msg, type = 'info') {
+        if (typeof showToast === 'function') {
+            showToast(msg, type);
+        } else {
+            console.log(`[RustSources][${type}] ${msg}`);
+        }
+    }
+
+    function updateEmptyShellBanner(sourceCount) {
+        const banner = document.getElementById('emptyShellBanner');
+        if (!banner) return;
+        if (sourceCount === 0) {
+            banner.classList.remove('hidden');
+        } else {
+            banner.classList.add('hidden');
+        }
+    }
+
+    async function syncRustSourcesToUI() {
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+            updateEmptyShellBanner(Object.keys(API_SITES || {}).length);
+            return [];
+        }
+
+        try {
+            const sources = await invoke('list_sources');
+            // 同步到前端全局 API_SITES 与 selectedAPIs
+            if (typeof API_SITES === 'object' && API_SITES !== null) {
+                Object.keys(API_SITES).forEach((k) => delete API_SITES[k]);
+                sources.forEach((src) => {
+                    API_SITES[src.id] = {
+                        api: src.api_url,
+                        name: src.name,
+                        detail: src.detail_url || undefined,
+                        group: src.group || undefined
+                    };
+                });
+            }
+
+            if (typeof selectedAPIs !== 'undefined') {
+                const enabledIds = sources.filter((s) => s.enabled).map((s) => s.id);
+                selectedAPIs.length = 0;
+                enabledIds.forEach((id) => selectedAPIs.push(id));
+                localStorage.setItem('selectedAPIs', JSON.stringify(enabledIds));
+            }
+
+            if (typeof initAPICheckboxes === 'function') {
+                initAPICheckboxes();
+            }
+            if (typeof updateSelectedApiCount === 'function') {
+                updateSelectedApiCount();
+            }
+
+            updateEmptyShellBanner(sources.length);
+            return sources;
+        } catch (err) {
+            console.error('[RustSources] Failed to sync sources:', err);
+            return [];
+        }
+    }
+
+    async function importSubscriptionFromInput() {
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+            notify('当前非 Tauri 客户端环境，无法调用 Rust 订阅引擎', 'error');
+            return;
+        }
+        const input = document.getElementById('subscriptionUrlInput');
+        const url = input ? input.value.trim() : '';
+        if (!url || !(url.startsWith('http://') || url.startsWith('https://'))) {
+            notify('请输入有效的 http:// 或 https:// 订阅地址', 'error');
+            return;
+        }
+        try {
+            notify('正在拉取远程订阅...', 'info');
+            const count = await invoke('fetch_subscription', { url });
+            await syncRustSourcesToUI();
+            notify(`订阅拉取成功，已导入 ${count} 个数据源`, 'success');
+        } catch (err) {
+            notify(`订阅拉取失败: ${err.error || err.message || err}`, 'error');
+        }
+    }
+
+    function importRustSourcesFile() {
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+            notify('当前非 Tauri 客户端环境', 'error');
+            return;
+        }
+        const picker = document.createElement('input');
+        picker.type = 'file';
+        picker.accept = '.json,application/json';
+        picker.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const rawJson = await file.text();
+                const count = await invoke('import_sources_json', { rawJson });
+                await syncRustSourcesToUI();
+                notify(`成功导入 ${count} 个数据源`, 'success');
+            } catch (err) {
+                notify(`导入失败: ${err.error || err.message || err}`, 'error');
+            }
+        };
+        picker.click();
+    }
+
+    async function exportRustSourcesFile() {
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+            notify('当前非 Tauri 客户端环境', 'error');
+            return;
+        }
+        try {
+            const json = await invoke('export_sources_json');
+            const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `libretv-sources-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            notify('已导出数据源配置 JSON', 'success');
+        } catch (err) {
+            notify(`导出失败: ${err.error || err.message || err}`, 'error');
+        }
+    }
+
+    async function probeAllRustSources() {
+        const invoke = getTauriInvoke();
+        const container = document.getElementById('probeResultsList');
+        if (!invoke) {
+            notify('当前非 Tauri 客户端环境', 'error');
+            return;
+        }
+        if (container) {
+            container.innerHTML = '<p class="text-xs text-gray-400">正在并发测速，请稍候...</p>';
+        }
+        try {
+            const results = await invoke('probe_sources');
+            if (!container) return;
+            if (!results.length) {
+                container.innerHTML = '<p class="text-xs text-gray-500">当前没有已配置的数据源，请先导入或订阅。</p>';
+                return;
+            }
+            container.innerHTML = results.map((r) => {
+                const badge = r.ok
+                    ? `<span class="text-green-400 font-mono">${r.latency_ms}ms</span>`
+                    : `<span class="text-red-400">${r.error || '不可用'}</span>`;
+                return `<div class="flex justify-between items-center text-xs py-1 border-b border-[#262626]">
+                    <span class="text-gray-200 truncate mr-2">${r.source_name}</span>
+                    ${badge}
+                </div>`;
+            }).join('');
+        } catch (err) {
+            if (container) {
+                container.innerHTML = `<p class="text-xs text-red-400">测速出错: ${err.error || err.message || err}</p>`;
+            }
+        }
+    }
+
+    async function proxyImageUrl(url, referer = null) {
+        const invoke = getTauriInvoke();
+        if (!invoke || !url) return url;
+        try {
+            const res = await invoke('proxy_image', { url, referer });
+            return res && res.data_url ? res.data_url : url;
+        } catch (_) {
+            return url;
+        }
+    }
+
+    window.syncRustSourcesToUI = syncRustSourcesToUI;
+    window.importSubscriptionFromInput = importSubscriptionFromInput;
+    window.importRustSourcesFile = importRustSourcesFile;
+    window.exportRustSourcesFile = exportRustSourcesFile;
+    window.probeAllRustSources = probeAllRustSources;
+    window.proxyImageUrl = proxyImageUrl;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        syncRustSourcesToUI();
+    });
+})();

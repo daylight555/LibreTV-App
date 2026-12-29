@@ -76,6 +76,14 @@
 
         <!-- Tab Content: Search -->
         <div id="page-search" class="page-content hidden container mx-auto px-4 py-8">
+            <!-- 空壳引导横幅：无数据源时显示 -->
+            <div id="emptyShellBanner" class="hidden max-w-2xl mx-auto mb-6 p-4 rounded-lg bg-[#1a1a1a] border border-pink-500/40 text-center">
+                <p class="text-sm text-gray-200 mb-2">当前为空壳模式，尚未配置任何数据源。</p>
+                <p class="text-xs text-gray-400 mb-3">请前往「设置」通过远程订阅 URL 或本地 JSON 导入数据源后开始搜索。</p>
+                <button onclick="if (typeof navigateToTab === 'function') navigateToTab('settings')" class="px-4 py-1.5 bg-pink-600 hover:bg-pink-500 text-white text-xs rounded-lg transition-colors">
+                    前往设置导入数据源
+                </button>
+            </div>
             <div id="searchArea" class="flex flex-col items-center">
                 <div class="w-full max-w-2xl">
                     <div class="flex items-stretch mb-3 h-14 shadow-lg rounded-lg overflow-hidden">
@@ -162,7 +170,21 @@
             <div class="space-y-5 max-w-2xl mx-auto">
                  <!-- 数据源设置区域 -->
                 <div class="p-3 bg-[#151515] rounded-lg shadow-inner">
-                    <label class="block text-sm font-medium text-gray-400 mb-3 border-b border-[#333] pb-1">数据源设置</label>
+                    <label class="block text-sm font-medium text-gray-400 mb-3 border-b border-[#333] pb-1">数据源设置（Rust 空壳引擎）</label>
+
+                    <!-- 远程订阅与 JSON 导入/测速 -->
+                    <div class="mb-3 space-y-2">
+                        <div class="flex space-x-2">
+                            <input id="subscriptionUrlInput" type="url" placeholder="输入远程订阅 JSON URL (https://...)" class="flex-1 bg-[#111] border border-[#333] text-white text-xs px-2.5 py-1.5 rounded focus:outline-none focus:border-pink-500">
+                            <button onclick="importSubscriptionFromInput()" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white text-xs rounded whitespace-nowrap">拉取订阅</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="importRustSourcesFile()" class="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white text-xs rounded">导入源 JSON</button>
+                            <button onclick="exportRustSourcesFile()" class="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white text-xs rounded">导出源 JSON</button>
+                            <button onclick="probeAllRustSources()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs rounded">一键测速</button>
+                        </div>
+                        <div id="probeResultsList" class="bg-[#121212] rounded p-2 max-h-32 overflow-y-auto empty:hidden"></div>
+                    </div>
                     
                     <!-- 批量操作按钮 -->
                     <div class="flex space-x-2 mb-3">
@@ -473,6 +495,7 @@
     <script src="js/app_globals.js"></script>
     <script src="js/app_init.js"></script>
     <script src="js/api_management.js"></script>
+    <script src="js/rust_sources.js"></script>
     <script src="js/app_event_listeners.js"></script>
     <script src="js/search_logic.js"></script>
     <script src="js/details_modal.js"></script>

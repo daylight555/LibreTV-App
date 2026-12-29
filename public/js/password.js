@@ -5,10 +5,8 @@
  * 通过读取页面上嵌入的环境变量来检查
  */
 function isPasswordProtected() {
-    // 检查页面上嵌入的环境变量
-    const pwd = window.__ENV__ && window.__ENV__.PASSWORD;
-    // 只有当密码 hash 存在且为64位（SHA-256十六进制长度）才认为启用密码保护
-    return typeof pwd === 'string' && pwd.length === 64 && !/^0+$/.test(pwd);
+    // 纯客户端模式下不需要原 Web 部署版的环境变量密码门禁
+    return false;
 }
 
 /**

@@ -1,1 +1,31 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Rust / Tauri build artifacts
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Frontend build outputs
+dist/
+
+# Logs & debug files
+*.log
+npm-debug.log*
+mobile_app_logs.txt
+proxy_debug.log
+
+# Secrets & signing keys
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# IDEs & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.repomix

@@ -1,65 +1,157 @@
-# LibreTV-App 📺
+<div align="center">
 
-**一个免费、跨平台的在线视频搜索与观看应用。**
+# LibreTV-App
 
-[![GitHub Stars](https://img.shields.io/github/stars/KeyRotate/LibreTV-App?style=social)](https://github.com/KeyRotate/LibreTV-App/stargazers)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/KeyRotate/LibreTV-App)](https://github.com/KeyRotate/LibreTV-App/releases/latest)
-[![GitHub all releases](https://img.shields.io/github/downloads/KeyRotate/LibreTV-App/total)](https://github.com/KeyRotate/LibreTV-App/releases)
-[![GitHub License](https://img.shields.io/github/license/KeyRotate/LibreTV-App)](LICENSE)
+### 用 Rust 重写核心的跨平台纯客户端 —— 全平台直装、零部署、数据只留在本机
 
-LibreTV-App 是一个免费的开源在线视频搜索与观看平台，旨在提供简洁、高效、无广告的观影体验。作为经典 [LibreTV](https://github.com/LibreSpark/LibreTV) 项目的现代化重构版本，本项目采用 [Tauri 2.0](https://tauri.app/) 框架开发，实现了对 Windows, macOS, Linux, 以及 Android 的原生支持。无论您在哪个设备上，都可以轻松享受海量影视资源。
+[![Stars](https://img.shields.io/github/stars/daylight555/LibreTV-App?style=flat-square&label=Stars&color=40dec2)](https://github.com/daylight555/LibreTV-App/stargazers)
+[![Forks](https://img.shields.io/github/forks/daylight555/LibreTV-App?style=flat-square&label=Forks&color=40dec2)](https://github.com/daylight555/LibreTV-App/network/members)
+[![Release](https://img.shields.io/github/v/release/daylight555/LibreTV-App?include_prereleases&style=flat-square&label=Release&color=40dec2)](https://github.com/daylight555/LibreTV-App/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/daylight555/LibreTV-App/ci.yml?style=flat-square&label=CI)](https://github.com/daylight555/LibreTV-App/actions/workflows/ci.yml)
+[![Rust](https://img.shields.io/badge/Core-Rust%20Rewritten-dea584?style=flat-square&logo=rust&logoColor=black)](crates/libretv-core)
+[![Tauri](https://img.shields.io/badge/Shell-Tauri%202-24C8DB?style=flat-square&logo=tauri&logoColor=white)](https://v2.tauri.app/)
+[![Platforms](https://img.shields.io/badge/Platforms-Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078d4?style=flat-square)](https://github.com/daylight555/LibreTV-App/releases)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](LICENSE)
 
----
+[**下载最新版本 (Releases)**](https://github.com/daylight555/LibreTV-App/releases) · [**查看更新日志**](CHANGELOG.md) · [**提交问题 / 建议**](https://github.com/daylight555/LibreTV-App/issues)
 
-## ✨ 主要特性
-
-- 🎬 **海量资源聚合**: 搜索来自多个在线视频源的电影、电视剧、动漫及综艺节目。
-- 🖥️ **原生跨平台体验**: 基于 Tauri 2.0 构建，提供接近原生的性能和流畅体验。支持 Windows, macOS, Linux, 和 Android。
-- 📱 **移动端优先设计**: UI 界面为移动设备深度优化，确保在手机和平板上也能舒适操作。
-- 🔍 **强大的筛选功能**: 增强的豆瓣热门内容和高级类型筛选，帮助您快速发现高分好评的影视作品。
-- 🚀 **开箱即用**: 无需复杂的部署过程，直接下载安装包即可使用，告别配置烦恼。
-- 🔐 **开源与安全**: 项目完全开源，代码透明，无任何跟踪或广告。
+</div>
 
 ---
 
-## 📸 应用截图
+## 这是什么
 
-**桌面端:**
+**LibreTV-App** 是基于 [KeyRotate/LibreTV-App](https://github.com/KeyRotate/LibreTV-App)（上游源自 [bestZwei/LibreTV](https://github.com/bestZwei/LibreTV)）**深度重构并长期维护的纯客户端版本**。
 
-![LibreTV-App 桌面端主页](https://oss.keyrotate.com/public/images/dcef63b5-174c-4b6e-a9bc-15fefa86c9a0.jpg)
-![LibreTV-App 桌面端搜索结果](https://oss.keyrotate.com/public/images/4b4ee048-7ba6-4136-94e4-3a6e2cd0c53d.jpg)
-![LibreTV-App 桌面端视频详情](https://oss.keyrotate.com/public/images/4667f8e0-43ed-406c-9696-247c91bfa5a8.jpg)
-![LibreTV-App 桌面端播放器](https://oss.keyrotate.com/public/images/e88d0dea-48d8-4699-b95b-8d3093146f29.jpg)
+与需要自行搭建 Docker / Node.js 服务的网页版，或动辄上百 MB 的 Electron 封装不同，本项目将核心业务全面用 **Rust 重写** 为独立引擎 **`libretv-core`**，配合 **Tauri 2** 轻量壳层，真正做到：
 
-**移动端:**
-
-<img src="https://oss.keyrotate.com/public/images/c209dbe4-820e-41c8-923a-4246d4005c33.jpg" alt="LibreTV-App 移动端主页" width="300" />
-<img src="https://oss.keyrotate.com/public/images/ce2605d0-6f2c-4c5b-8b65-cdb7689e2091.jpg" alt="LibreTV-App 移动端筛选" width="300" />
+- **Rust 原生核心重写**：数据源注册表、远程订阅拉取、多源并发聚合搜索、一键并发测速、连接池 HTTP/图床防盗链代理、m3u8 切片过滤与本地原子存储，全部由纯 Rust 驱动——启动更快、内存更低、类型安全且可独立单测。
+- **全平台直装免部署**：支持 **Windows、macOS（Apple Silicon & Intel）、Linux、Android 手机/平板** 及持续适配中的 **Android TV**，无需 Node.js、Docker 或任何自建后端。
+- **纯空壳、隐私优先**：默认**不内置任何第三方影视源**，所有片源配置与记录**全部保存在你的本机设备**——无账号、无遥测、无广告、无 Web 密码弹窗干扰。
 
 ---
 
-## 🚀 快速开始
+## 和原版有什么不同
 
-### 1. 直接安装 (推荐)
-
-您可以直接从项目的 [**Releases 页面**](https://github.com/KeyRotate/LibreTV-App/releases) 下载适用于您操作系统的最新版本安装包。
-
-安装后即可直接运行，无需额外配置或部署服务器。
-
-### 2. 从源码编译
-
-如果您是开发者，希望从源代码编译本项目，或者参与开发贡献，请参考我们的 [**构建指南 (BUILDING.md)**](BUILDING.md)。
+| 对比维度 | 本项目（Rust + Tauri 2） | 原版 Web LibreTV / 停更旧版客户端 |
+| --- | --- | --- |
+| **核心架构** | **纯 Rust 重写核心引擎 (`crates/libretv-core`)**，解耦 UI 与业务 | JS 前端拼接请求 + 散落代理脚本 / 硬编码 Rust 源 |
+| **部署方式** | **纯 APP 直装免部署**，彻底剥离 Docker / Vercel / Express 遗留代码 | 需自建 Docker / Serverless，或仓库混杂服务端代码 |
+| **全平台与体积** | Tauri 2 正式版轻量打包，覆盖 Win / macOS / Linux / Android / TV | 旧版停留在 `tauri 2.0.0-rc.13`，CI 依赖已废弃 |
+| **数据源模式** | **空壳化（Source Schema v1）**：支持远程订阅 URL、JSON 导入/导出、一键并发测速 | 内置写死源，失效后难以修改 |
+| **图床与代理** | Rust 连接池复用代理 + 自动 Referer 注入（解决豆瓣封面防盗链） | 单次重建客户端，移动端封面易裂图 |
+| **桌面窗口体验** | 原生系统标题栏与合理默认尺寸，告别启动强制全屏卡死 | 写死无边框 + 启动强制最大化 |
 
 ---
 
-## 🛠️ 技术栈
+## 快速上手
 
-- **核心框架**: [Tauri 2.0](https://tauri.app/)
-- **前端**: HTML, CSS, JavaScript (Vanilla JS)
-- **UI**: [Tailwind CSS](https://tailwindcss.com/)
+1. 前往 [Releases](https://github.com/daylight555/LibreTV-App/releases) 下载对应平台安装包：
+   - **Windows**：`.msi` 或 `.exe`（NSIS）直接安装。
+   - **macOS**：`.dmg` 拖入应用程序；若首次打开提示“无法验证开发者”，在终端执行 `xattr -cr /Applications/LibreTV.app`。
+   - **Linux**：`.AppImage` 或 `.deb`（基于 Ubuntu 22.04 构建）。
+   - **Android**：下载 `.apk` 安装（现代设备优先选择 `arm64`）。
+2. 首次打开应用为空壳状态，进入 **「设置 → 数据源设置（Rust 空壳引擎）」**：
+   - 粘贴你的远程订阅 JSON 地址点击 **「拉取订阅」**，或点击 **「导入源 JSON」** 导入本地配置。
+   - 点击 **「一键测速」** 查看各数据源延迟与可用状态。
+3. 返回搜索页，即可通过 Rust 并发引擎聚合检索并播放。
 
+### 数据源 JSON 格式（Source Schema v1）
 
-## ⚠️ 免责声明
-LibreTV-App 仅作为视频搜索工具，不存储、上传或分发任何视频内容。所有视频均来自第三方 API 接口提供的搜索结果。如有侵权内容，请联系相应的内容提供方。
+```json
+{
+  "schema_version": 1,
+  "name": "My Sources",
+  "sources": [
+    {
+      "id": "demo-cms",
+      "name": "示例资源站",
+      "api_url": "https://example.com",
+      "api_type": "json",
+      "enabled": true,
+      "group": "默认分组",
+      "timeout_secs": 20
+    }
+  ]
+}
+```
 
-本项目开发者不对使用本项目产生的任何后果负责。使用本项目时，您必须遵守当地的法律法规。
+> 同样兼容直接导入 `sources` 对应的 JSON 数组。
+
+---
+
+## 常见问题
+
+**Q：需要账号、密码或自己搭服务器吗？**
+不需要。本应用是完全运行在本地设备上的纯客户端，已移除原 Web 部署版的环境变量密码门禁，所有配置仅保存在你的本机。
+
+**Q：为什么打开后搜索没有内容？**
+本项目采用**空壳化设计**，默认不内置任何第三方影视源。请先在「设置」中导入你自己的 JSON 源配置或拉取远程订阅链接。
+
+**Q：为什么用 Rust 重写核心，而不是纯 JS 或 Electron？**
+一方面彻底摆脱 Electron 的大体积和高内存占用；另一方面，将并发搜索、源测速、防盗链代理、m3u8 过滤与本地存储沉入独立的 `crates/libretv-core` 后，核心引擎性能高、稳定性强、自带离线集成测试，且未来可无缝复用到任何 UI 壳层。
+
+**Q：播放时遇到源站自带广告怎么办？**
+本应用自身绝不投放任何广告。部分第三方片源流中会插入广告切片，建议在「一键测速」后切换更干净的数据源（Rust 侧 m3u8 切片过滤能力也在持续增强中）。
+
+---
+
+## 参与共建
+
+欢迎任何形式的贡献 ⭐
+
+- **点个 Star** —— 让更多人看到这个基于 Rust + Tauri 2 重构的跨平台版本。
+- **报 Issue** —— 欢迎反馈各平台（尤其是 macOS、Linux、Android 手机与 Android TV）的真机问题。
+- **提 PR** —— 欢迎一起完善 `libretv-core`（如更强的 m3u8 去广告、SQLite 历史记录）、播放器体验和 TV 遥控器适配。
+
+---
+
+## 从源码构建
+
+### 环境要求
+
+- **Rust**（stable 1.77.2+；Windows 需安装 Visual Studio C++ Build Tools）
+- **Node.js**（20 / 22 LTS）
+- **Linux 额外依赖**：`libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`
+- **Android 额外依赖**：JDK 17、Android SDK & NDK
+
+### 常用命令
+
+```bash
+# 安装前端工具依赖（Tauri CLI / Tailwind）
+npm install
+
+# 运行 Rust 核心单元测试 + 本地 Mock CMS 端到端集成测试
+cargo test -p libretv-core --all-targets
+
+# 运行 Workspace 静态检查
+cargo clippy --workspace --all-targets -- -D warnings
+
+# 启动桌面端开发模式
+npm run dev
+
+# 打包当前平台桌面客户端
+npm run build
+
+# 打包 Android APK
+npm run android:build
+```
+
+> 全平台正式安装包与签名 APK 均由 [GitHub Actions](.github/workflows/release.yml) 在推送 `v*` 标签时自动构建发布，签名密钥不进入代码仓库。
+
+---
+
+## 上游与许可
+
+本项目为独立维护的衍生重构版本，完整保留上游项目与原作者的署名及贡献：
+
+- 直接 Fork 自：[KeyRotate/LibreTV-App](https://github.com/KeyRotate/LibreTV-App)（原上游：[bestZwei/LibreTV](https://github.com/bestZwei/LibreTV)）
+- 本仓库核心演进：纯 APP 去部署化瘦身、**Rust 核心库 `crates/libretv-core` 重写**、Tauri 2 正式版升级、空壳化数据源与并发测速、图床防盗链代理、现代化全平台 CI/CD。
+
+本项目遵循 **[Apache-2.0](LICENSE)** 开源协议。
+
+## 项目性质
+
+本项目完全出于个人兴趣与技术实践而维护：免费、开源、无广告、无任何商业化收费，也不收集任何用户数据。
+
+> 本软件仅提供本地客户端与通用播放工具能力，**不制作、不托管、不内置任何影视内容**。请仅使用合法合规且您有权访问的数据源。
