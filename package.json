@@ -1,6 +1,6 @@
 {
   "name": "libretv-app",
-  "version": "2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
   "description": "LibreTV cross-platform client (Windows, macOS, Linux, Android, Android TV) powered by Rust & Tauri 2",
   "private": true,
   "type": "module",

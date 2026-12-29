@@ -1,0 +1,157 @@
+/* =========================================================
+   LibreTV-App Plus — Bilibili-Style Player Controls & Layout
+   ========================================================= */
+
+/* Bilibili-style bottom control bar enhancements inside DPlayer */
+.dplayer .dplayer-controller {
+    padding: 0 16px 6px !important;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%) !important;
+}
+
+.dplayer .dplayer-controller .dplayer-icons.dplayer-icons-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bili-ctrl-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+}
+
+.bili-ctrl-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 8px;
+    height: 30px;
+    line-height: 30px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: 4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bili-ctrl-btn:hover {
+    color: #00aeec;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.bili-ctrl-btn.bili-active-highlight {
+    color: #00aeec;
+}
+
+.bili-ctrl-icon-btn {
+    width: 32px;
+    padding: 0;
+}
+
+.bili-ctrl-icon-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.bili-popover {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 96px;
+    padding: 6px 0;
+    background: rgba(21, 21, 25, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(10px);
+    display: none;
+    flex-direction: column;
+    z-index: 90;
+}
+
+.bili-ctrl-wrap:hover .bili-popover,
+.bili-ctrl-wrap.open .bili-popover {
+    display: flex;
+}
+
+.bili-popover-item {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+    padding: 7px 14px;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bili-popover-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.bili-popover-item.active {
+    color: #00aeec;
+    font-weight: 700;
+}
+
+/* Desktop Bilibili-style Left Player + Right Episode Panel */
+html[data-platform="desktop"] main.bili-player-main {
+    max-width: 1480px !important;
+    padding: 18px 28px 36px !important;
+}
+
+html[data-platform="desktop"] .bili-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 20px;
+    align-items: start;
+}
+
+html[data-platform="desktop"] body.bili-widescreen .bili-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-platform="desktop"] .bili-stage-left .player-container,
+html[data-platform="desktop"] .bili-stage-right .player-container {
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+html[data-platform="desktop"] .bili-stage-right {
+    background: rgba(20, 20, 26, 0.92);
+    border: 1px solid #252530;
+    border-radius: 12px;
+    padding: 14px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+
+html[data-platform="desktop"] body.bili-widescreen .bili-stage-right {
+    max-height: none;
+}
+
+html[data-platform="desktop"] #biliWidescreenWrap {
+    display: inline-flex;
+}
+
+html[data-platform="android"] #biliWidescreenWrap {
+    display: none;
+}
+
+@media (max-width: 1080px) {
+    html[data-platform="desktop"] .bili-stage-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    html[data-platform="desktop"] .bili-stage-right {
+        max-height: none;
+    }
+}

@@ -14,6 +14,7 @@
     <script src="js/version-check.js"></script>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/player.css">
+    <link rel="stylesheet" href="css/bili_player.css">
     <link rel="stylesheet" href="css/desktop.css">
     <link rel="stylesheet" href="css/android.css">
     <script src="js/platform_ui.js"></script>
@@ -56,7 +57,9 @@
         </div>
     </div>
 
-    <main class="container mx-auto px-4 py-4 pb-16">
+    <main class="bili-player-main container mx-auto px-4 py-4 pb-16">
+      <div class="bili-stage-grid">
+        <div class="bili-stage-left">
         <!-- 视频播放区 -->
         <div id="playerContainer" class="player-container">
             <div class="relative">
@@ -82,21 +85,9 @@
                     上一集
                 </button>
                 <span class="text-gray-400" id="episodeInfo">加载中...</span>
-                <div class="flex items-center gap-2">
-                    <select id="playbackSpeedSelect" onchange="setPlaybackSpeed(parseFloat(this.value))" aria-label="播放倍速" class="px-2.5 py-2 bg-[#222] hover:bg-[#333] border border-[#333] text-white text-sm rounded-lg focus:outline-none focus:border-pink-500">
-                        <option value="0.5">0.5x</option>
-                        <option value="0.75">0.75x</option>
-                        <option value="1" selected>1.0x</option>
-                        <option value="1.25">1.25x</option>
-                        <option value="1.5">1.5x</option>
-                        <option value="2">2.0x</option>
-                        <option value="2.5">2.5x</option>
-                        <option value="3">3.0x</option>
-                    </select>
-                    <button onclick="toggleLandscapeFullscreen()" id="landscapeFsButton" class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-white text-sm rounded-lg transition-colors">
-                        横屏全屏
-                    </button>
-                </div>
+                <button onclick="toggleLandscapeFullscreen()" id="landscapeFsButton" class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-white text-sm rounded-lg transition-colors">
+                    横屏全屏
+                </button>
                 <button onclick="playNextEpisode()" id="nextButton" class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors">
                     下一集
                     <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +96,9 @@
                 </button>
             </div>
         </div>
+        </div>
 
+        <div class="bili-stage-right">
         <!-- 添加自动播放开关和排序按钮 -->
         <div class="player-container mb-2">
             <div class="flex flex-wrap justify-end items-center gap-2">
@@ -157,6 +150,8 @@
                 </div>
             </div>
         </div>
+        </div>
+      </div>
     </main>
 
     <!-- 添加快捷键提示元素 -->
@@ -371,30 +366,7 @@
             window.location.href = 'index.html';
         }
     </script>
-    <script>
-        function setPlaybackSpeed(rate, persist = true) {
-            if (!rate || Number.isNaN(rate)) return;
-            try {
-                if (typeof dp !== 'undefined' && dp && typeof dp.speed === 'function') {
-                    dp.speed(rate);
-                }
-                const video = document.querySelector('video');
-                if (video) {
-                    video.playbackRate = rate;
-                }
-                const sel = document.getElementById('playbackSpeedSelect');
-                if (sel && sel.value !== String(rate)) {
-                    sel.value = String(rate);
-                }
-                if (persist) {
-                    localStorage.setItem('preferredPlaybackSpeed', String(rate));
-                }
-            } catch (e) {
-                console.warn('[Player] 设置倍速失败:', e);
-            }
-        }
-        window.setPlaybackSpeed = setPlaybackSpeed;
-    </script>
+    <script src="js/bili_player_controls.js"></script>
     <script src="js/tv_navigation.js"></script>
 </body>
 </html>

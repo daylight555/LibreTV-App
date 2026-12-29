@@ -16,7 +16,7 @@ const SITE_CONFIG = {
     url: 'https://github.com/daylight555/LibreTV-App',
     description: '跨平台纯客户端聚合播放器',
     logo: './image/retrotv_5520.png',
-    version: '2.0.0-alpha.1'
+    version: '2.0.0-alpha.2'
 };
 
 // 空壳模式：默认不内置任何第三方影视源，由 Rust libretv-core 从本地持久化或用户订阅/导入加载

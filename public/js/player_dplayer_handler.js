@@ -133,6 +133,9 @@ function initPlayer(videoUrl, sourceCode) {
                     });
                     hls.on(Hls.Events.FRAG_LOADED, () => { document.getElementById('loading').style.display = 'none'; });
                     hls.on(Hls.Events.LEVEL_LOADED, () => { document.getElementById('loading').style.display = 'none'; });
+                    if (typeof window.mountBiliPlayerControls === 'function') {
+                        window.mountBiliPlayerControls(playerInstance, hls);
+                    }
                 }
             } // Explicitly no comma after customType if it's the last property of video
         } // Explicitly no comma after video if it's the last property of DPlayer options
@@ -195,6 +198,9 @@ function initPlayer(videoUrl, sourceCode) {
     dp.on('timeupdate', function() { if (dp.video && dp.duration > 0 && isUserSeeking && dp.video.currentTime > dp.video.duration * 0.95) videoHasEnded = false; });
     if (dp && dp.video) {
         dp.video.ondblclick = () => dp.fullScreen.toggle();
+    }
+    if (typeof window.mountBiliPlayerControls === 'function') {
+        window.mountBiliPlayerControls(dp, currentHls);
     }
 
     // Function to add custom video view mode settings

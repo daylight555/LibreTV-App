@@ -63,7 +63,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app"
-version = "2.0.0-alpha.1"
+version = "2.0.0-alpha.2"
 dependencies = [
  "libretv-core",
  "log",
@@ -1683,7 +1683,7 @@ dependencies = [
 
 [[package]]
 name = "libretv-core"
-version = "2.0.0-alpha.1"
+version = "2.0.0-alpha.2"
 dependencies = [
  "base64 0.22.1",
  "log",
