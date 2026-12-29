@@ -20,8 +20,10 @@ fn default_enabled() -> bool {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceConfig {
+    #[serde(default)]
     pub id: String,
     pub name: String,
+    #[serde(alias = "url", alias = "api")]
     pub api_url: String,
     #[serde(default)]
     pub detail_url: Option<String>,
@@ -139,7 +141,10 @@ impl SourceRegistry {
             };
 
         let mut imported = 0;
-        for src in parsed {
+        for (idx, mut src) in parsed.into_iter().enumerate() {
+            if src.id.trim().is_empty() {
+                src.id = format!("src_{}_{}", idx + 1, slugify_url(&src.api_url));
+            }
             self.upsert(src)?;
             imported += 1;
         }
@@ -149,11 +154,28 @@ impl SourceRegistry {
     pub fn export_json(&self) -> Result<String, CoreError> {
         let bundle = SourceBundle {
             schema_version: SOURCE_SCHEMA_VERSION,
-            name: Some("LibreTV Sources".into()),
+            name: Some("LibreTV-App Plus Sources".into()),
             sources: self.sources.clone(),
         };
         Ok(serde_json::to_string_pretty(&bundle)?)
     }
+}
+
+fn slugify_url(url: &str) -> String {
+    let cleaned: String = url
+        .trim_start_matches("https://")
+        .trim_start_matches("http://")
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '_'
+            }
+        })
+        .take(24)
+        .collect();
+    cleaned.trim_matches('_').to_string()
 }
 
 #[cfg(test)]

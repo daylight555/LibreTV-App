@@ -32,9 +32,16 @@ pub struct SourceProbeResult {
 
 pub fn build_search_url(source: &SourceConfig, query: &str) -> String {
     let base = source.api_url.trim_end_matches('/');
-    let path = source.search_path.as_deref().unwrap_or(DEFAULT_SEARCH_PATH);
     let encoded_query = urlencoding::encode(query);
-    format!("{base}{path}{encoded_query}")
+    if let Some(custom_path) = source.search_path.as_deref() {
+        return format!("{base}{custom_path}{encoded_query}");
+    }
+    if base.contains("/provide/vod") {
+        let sep = if base.contains('?') { '&' } else { '?' };
+        format!("{base}{sep}ac=videolist&wd={encoded_query}")
+    } else {
+        format!("{base}{DEFAULT_SEARCH_PATH}{encoded_query}")
+    }
 }
 
 pub fn build_detail_url(source: &SourceConfig, vod_id: &str) -> String {
@@ -43,9 +50,16 @@ pub fn build_detail_url(source: &SourceConfig, vod_id: &str) -> String {
         .as_deref()
         .unwrap_or(&source.api_url)
         .trim_end_matches('/');
-    let path = source.detail_path.as_deref().unwrap_or(DEFAULT_DETAIL_PATH);
     let encoded_id = urlencoding::encode(vod_id);
-    format!("{base}{path}{encoded_id}")
+    if let Some(custom_path) = source.detail_path.as_deref() {
+        return format!("{base}{custom_path}{encoded_id}");
+    }
+    if base.contains("/provide/vod") {
+        let sep = if base.contains('?') { '&' } else { '?' };
+        format!("{base}{sep}ac=detail&ids={encoded_id}")
+    } else {
+        format!("{base}{DEFAULT_DETAIL_PATH}{encoded_id}")
+    }
 }
 
 pub async fn search_single(
@@ -291,6 +305,31 @@ mod tests {
         assert_eq!(
             url,
             "https://cms.example.com/api.php/provide/vod/?ac=videolist&wd=%E4%B8%89%E4%BD%93%202023"
+        );
+    }
+
+    #[test]
+    fn builds_search_url_without_duplicating_provide_vod_path() {
+        let src = SourceConfig {
+            id: "js".into(),
+            name: "JS".into(),
+            api_url: "https://jszyapi.com/api.php/provide/vod".into(),
+            detail_url: None,
+            api_type: SourceApiType::Json,
+            enabled: true,
+            group: None,
+            search_path: None,
+            detail_path: None,
+            headers: HashMap::new(),
+            timeout_secs: None,
+        };
+        assert_eq!(
+            build_search_url(&src, "test"),
+            "https://jszyapi.com/api.php/provide/vod?ac=videolist&wd=test"
+        );
+        assert_eq!(
+            build_detail_url(&src, "42"),
+            "https://jszyapi.com/api.php/provide/vod?ac=detail&ids=42"
         );
     }
 }
