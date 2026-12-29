@@ -2,8 +2,9 @@ use std::collections::HashMap;
 use std::sync::RwLock;
 
 use libretv_core::{
-    provider, AppDataStore, ErrorPayload, HttpRequestOptions, HttpResponse, ImageProxyResult,
-    ProxyClient, SearchResult, SourceApiType, SourceConfig, SourceProbeResult, SourceRegistry,
+    provider, AppDataStore, ErrorPayload, FavoriteItem, HttpRequestOptions, HttpResponse,
+    ImageProxyResult, ProxyClient, SearchResult, SourceApiType, SourceConfig, SourceProbeResult,
+    SourceRegistry, WatchHistoryItem,
 };
 use tauri::{Manager, State};
 
@@ -221,6 +222,52 @@ async fn proxy_image(
         .map_err(ErrorPayload::from)
 }
 
+#[tauri::command]
+fn list_history(state: State<'_, AppState>) -> Result<Vec<WatchHistoryItem>, ErrorPayload> {
+    state.store.load_history().map_err(ErrorPayload::from)
+}
+
+#[tauri::command]
+fn upsert_history(
+    state: State<'_, AppState>,
+    item: WatchHistoryItem,
+) -> Result<Vec<WatchHistoryItem>, ErrorPayload> {
+    state.store.upsert_history(item).map_err(ErrorPayload::from)
+}
+
+#[tauri::command]
+fn remove_history(
+    state: State<'_, AppState>,
+    source_id: String,
+    vod_id: String,
+) -> Result<Vec<WatchHistoryItem>, ErrorPayload> {
+    state
+        .store
+        .remove_history(&source_id, &vod_id)
+        .map_err(ErrorPayload::from)
+}
+
+#[tauri::command]
+fn clear_history(state: State<'_, AppState>) -> Result<(), ErrorPayload> {
+    state.store.clear_history().map_err(ErrorPayload::from)
+}
+
+#[tauri::command]
+fn list_favorites(state: State<'_, AppState>) -> Result<Vec<FavoriteItem>, ErrorPayload> {
+    state.store.load_favorites().map_err(ErrorPayload::from)
+}
+
+#[tauri::command]
+fn toggle_favorite(
+    state: State<'_, AppState>,
+    item: FavoriteItem,
+) -> Result<(bool, Vec<FavoriteItem>), ErrorPayload> {
+    state
+        .store
+        .toggle_favorite(item)
+        .map_err(ErrorPayload::from)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -257,6 +304,12 @@ pub fn run() {
             probe_sources,
             get_video_detail,
             proxy_image,
+            list_history,
+            upsert_history,
+            remove_history,
+            clear_history,
+            list_favorites,
+            toggle_favorite,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
