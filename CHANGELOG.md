@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- 品牌更名为 **LibreTV-App Plus**（桌面端 `productName`/窗口标题、Android `app_name`、前端页面标题、README 与 Release 产物命名），与上游原版仓库明确区分。
+
 ## [2.0.0-alpha.1] - 2026-12-29
 
 ### Changed

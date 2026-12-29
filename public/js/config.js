@@ -12,7 +12,7 @@ const PASSWORD_CONFIG = {
 
 // 应用信息配置
 const SITE_CONFIG = {
-    name: 'LibreTV',
+    name: 'LibreTV-App Plus',
     url: 'https://github.com/daylight555/LibreTV-App',
     description: '跨平台纯客户端聚合播放器',
     logo: './image/retrotv_5520.png',

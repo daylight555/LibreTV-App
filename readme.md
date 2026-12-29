@@ -1,6 +1,6 @@
 <div align="center">
 
-# LibreTV-App
+# LibreTV-App Plus
 
 ### 用 Rust 重写核心的跨平台纯客户端 —— 全平台直装、零部署、数据只留在本机
 
@@ -21,7 +21,7 @@
 
 ## 这是什么
 
-**LibreTV-App** 是基于 [KeyRotate/LibreTV-App](https://github.com/KeyRotate/LibreTV-App)（上游源自 [bestZwei/LibreTV](https://github.com/bestZwei/LibreTV)）**深度重构并长期维护的纯客户端版本**。
+**LibreTV-App Plus** 是基于 [KeyRotate/LibreTV-App](https://github.com/KeyRotate/LibreTV-App)（上游源自 [bestZwei/LibreTV](https://github.com/bestZwei/LibreTV)）**深度重构并长期维护的纯客户端版本**。
 
 与需要自行搭建 Docker / Node.js 服务的网页版，或动辄上百 MB 的 Electron 封装不同，本项目将核心业务全面用 **Rust 重写** 为独立引擎 **`libretv-core`**，配合 **Tauri 2** 轻量壳层，真正做到：
 
@@ -48,7 +48,7 @@
 
 1. 前往 [Releases](https://github.com/daylight555/LibreTV-App/releases) 下载对应平台安装包：
    - **Windows**：`.msi` 或 `.exe`（NSIS）直接安装。
-   - **macOS**：`.dmg` 拖入应用程序；若首次打开提示“无法验证开发者”，在终端执行 `xattr -cr /Applications/LibreTV.app`。
+   - **macOS**：`.dmg` 拖入应用程序；若首次打开提示“无法验证开发者”，在终端执行 `xattr -cr "/Applications/LibreTV-App Plus.app"`。
    - **Linux**：`.AppImage` 或 `.deb`（基于 Ubuntu 22.04 构建）。
    - **Android**：下载 `.apk` 安装（现代设备优先选择 `arm64`）。
 2. 首次打开应用为空壳状态，进入 **「设置 → 数据源设置（Rust 空壳引擎）」**：

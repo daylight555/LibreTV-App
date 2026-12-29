@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: softprops/action-gh-release@v2
         with:
-          name: LibreTV ${{ github.ref_name }}
+          name: LibreTV-App Plus ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
 
@@ -128,7 +128,7 @@ jobs:
           for SRC in $APKS; do
             BASE=$(basename "$SRC" .apk)
             if [ -n "$KEYSTORE_B64" ]; then
-              OUT="release-apks/LibreTV_${TAG}_${BASE%-unsigned}.apk"
+              OUT="release-apks/LibreTV-App-Plus_${TAG}_${BASE%-unsigned}.apk"
               "$APKSIGNER" sign \
                 --ks release.keystore \
                 --ks-key-alias "$KEY_ALIAS" \
@@ -138,7 +138,7 @@ jobs:
                 "$SRC"
             else
               echo "::warning::ANDROID_KEYSTORE_BASE64 not set; uploading unsigned APK: $BASE"
-              cp "$SRC" "release-apks/LibreTV_${TAG}_${BASE}.apk"
+              cp "$SRC" "release-apks/LibreTV-App-Plus_${TAG}_${BASE}.apk"
             fi
           done
           rm -f release.keystore
