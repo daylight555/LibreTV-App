@@ -62,6 +62,19 @@ function saveToHistory() {
         }
         if (history.length > 50) history.splice(50);
         localStorage.setItem('viewingHistory', JSON.stringify(history));
+        if (window.rustUserData && typeof window.rustUserData.upsertHistory === 'function') {
+            window.rustUserData.upsertHistory({
+                source_id: sourceCode || sourceName || 'default',
+                vod_id: typeof getVideoId === 'function' ? String(getVideoId()) : currentVideoUrl,
+                title: currentVideoTitle || '未知视频',
+                cover: null,
+                episode_index: currentEpisodeIndex || 0,
+                episode_name: `第${(currentEpisodeIndex || 0) + 1}集`,
+                position_secs: currentPosition || 0,
+                duration_secs: videoDuration || 0,
+                updated_at: Date.now()
+            }).catch(() => {});
+        }
         console.log('成功保存历史记录');
     } catch (e) {
         console.error('保存观看历史失败:', e);
@@ -99,6 +112,20 @@ function saveCurrentProgress() {
                     localStorage.setItem('viewingHistory', JSON.stringify(history));
                 }
             }
+        }
+        if (window.rustUserData && typeof window.rustUserData.upsertHistory === 'function') {
+            const urlParams = new URLSearchParams(window.location.search);
+            window.rustUserData.upsertHistory({
+                source_id: urlParams.get('source_code') || urlParams.get('source') || 'default',
+                vod_id: typeof getVideoId === 'function' ? String(getVideoId()) : (currentVideoUrl || ''),
+                title: currentVideoTitle || '未知视频',
+                cover: null,
+                episode_index: currentEpisodeIndex || 0,
+                episode_name: `第${(currentEpisodeIndex || 0) + 1}集`,
+                position_secs: currentTime,
+                duration_secs: duration,
+                updated_at: Date.now()
+            }).catch(() => {});
         }
     } catch (e) { console.error('保存播放进度失败', e); }
 }

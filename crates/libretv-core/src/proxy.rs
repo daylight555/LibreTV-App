@@ -9,6 +9,18 @@ use crate::error::CoreError;
 
 const DEFAULT_USER_AGENT: &str = "LibreTV-App/2.0";
 const DEFAULT_TIMEOUT_SECS: u64 = 20;
+const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024; // 10 MiB
+
+fn validate_http_url(url: &str) -> Result<(), CoreError> {
+    let trimmed = url.trim();
+    if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
+        Ok(())
+    } else {
+        Err(CoreError::InvalidConfig(format!(
+            "unsupported URL scheme (only http/https allowed): {trimmed}"
+        )))
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HttpRequestOptions {
@@ -49,6 +61,7 @@ impl ProxyClient {
     }
 
     pub async fn send(&self, options: HttpRequestOptions) -> Result<HttpResponse, CoreError> {
+        validate_http_url(&options.url)?;
         let method_str = options.method.unwrap_or_else(|| "GET".into());
         let method = match method_str.to_uppercase().as_str() {
             "POST" => reqwest::Method::POST,
@@ -139,6 +152,7 @@ impl ProxyClient {
         url: &str,
         referer: Option<&str>,
     ) -> Result<ImageProxyResult, CoreError> {
+        validate_http_url(url)?;
         let mut req_headers = HeaderMap::new();
         req_headers.insert(
             USER_AGENT,
@@ -194,6 +208,13 @@ impl ProxyClient {
             .bytes()
             .await
             .map_err(|e| CoreError::HttpClient(format!("failed to read image bytes: {e}")))?;
+        if bytes.len() > MAX_IMAGE_BYTES {
+            return Err(CoreError::InvalidConfig(format!(
+                "image exceeds max size limit ({} bytes > {} bytes)",
+                bytes.len(),
+                MAX_IMAGE_BYTES
+            )));
+        }
 
         let content_type = header_ct.unwrap_or_else(|| detect_image_mime(&bytes).to_string());
         let encoded = base64::engine::general_purpose::STANDARD.encode(&bytes);
@@ -246,5 +267,13 @@ mod tests {
         assert!(!output.contains("#EXT-X-DISCONTINUITY"));
         assert!(output.contains("seg1.ts"));
         assert!(output.contains("seg2.ts"));
+    }
+
+    #[test]
+    fn rejects_non_http_scheme() {
+        assert!(validate_http_url("https://example.com").is_ok());
+        assert!(validate_http_url("http://127.0.0.1:8080/a").is_ok());
+        assert!(validate_http_url("file:///etc/passwd").is_err());
+        assert!(validate_http_url("javascript:alert(1)").is_err());
     }
 }

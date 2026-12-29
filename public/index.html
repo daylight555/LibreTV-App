@@ -11,7 +11,6 @@
     <!-- Favicon -->
     <link rel="icon" href="./image/retrotv_5520.png">
     <link rel="apple-touch-icon" href="./image/retrotv_5520.png">
-    <link rel="manifest" href="manifest.json">
     
     <script src="libs/tailwindcss.min.js"></script>
     <link rel="stylesheet" href="css/styles.css">
@@ -196,6 +195,7 @@
                                 <button onclick="playOpenDemoStream('Tears of Steel (4K 开源测试)', 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8')" class="px-2 py-1 bg-[#222] hover:bg-[#333] text-pink-300 text-[11px] rounded">▶ Tears of Steel</button>
                             </div>
                         </div>
+                        <div id="rustSourcesList" class="space-y-1 max-h-32 overflow-y-auto empty:hidden"></div>
                         <div id="probeResultsList" class="bg-[#121212] rounded p-2 max-h-32 overflow-y-auto empty:hidden"></div>
                     </div>
                     
@@ -475,22 +475,6 @@
         </div>
     </div>
 
-    <!-- JSON-LD 结构化数据 -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "LibreTV",
-        "url": "https://libretv.is-an.org/",
-        "description": "免费在线视频搜索与观看平台",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://libretv.is-an.org/?s={search_term_string}",
-            "query-input": "required name=search_term_string"
-        }
-    }
-    </script>
-
     <!-- 引入纯 JS sha256（HTTP 下依然可用） -->
     <script src="libs/sha256.min.js"></script>
     <script>
@@ -520,17 +504,6 @@
     <script src="js/douban_logic.js"></script>
     <script src="js/douban_filters.js"></script>
     <script src="js/douban.js"></script>
-
-    <!-- PWA 注册 (暂时注释掉以避免 Tauri 环境下的协议错误) -->
-    <!--
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js');
-            });
-        }
-    </script>
-    -->
 
     <!-- 环境变量注入脚本 -->
     <script>

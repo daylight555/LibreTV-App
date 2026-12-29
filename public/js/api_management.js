@@ -266,6 +266,9 @@ function updateSelectedAPIs() {
     
     selectedAPIs = [...builtInApis, ...customApiIndices]; // selectedAPIs from app_globals.js
     localStorage.setItem('selectedAPIs', JSON.stringify(selectedAPIs));
+    if (typeof syncSelectedAPIsToRust === 'function') {
+        syncSelectedAPIsToRust(builtInApis);
+    }
     updateSelectedApiCount();
 }
 

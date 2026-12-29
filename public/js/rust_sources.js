@@ -25,6 +25,73 @@
         }
     }
 
+    let cachedRustSources = [];
+
+    function renderRustSourcesManager(sources) {
+        const listEl = document.getElementById('rustSourcesList');
+        if (!listEl) return;
+        if (!sources.length) {
+            listEl.innerHTML = '';
+            return;
+        }
+        listEl.innerHTML = sources.map((s) => `
+            <div class="flex items-center justify-between text-xs py-1 px-2 rounded bg-[#181818] border border-[#2a2a2a]">
+                <span class="truncate text-gray-200 mr-2" title="${s.api_url}">${s.name}</span>
+                <button onclick="removeRustSource('${s.id}')" class="text-red-400 hover:text-red-300 text-[11px] px-1.5 py-0.5 rounded bg-red-950/50">删除</button>
+            </div>
+        `).join('');
+    }
+
+    async function removeRustSource(sourceId) {
+        const invoke = getTauriInvoke();
+        if (!invoke) return;
+        try {
+            const next = cachedRustSources.filter((s) => s.id !== sourceId);
+            await invoke('save_sources', { sources: next });
+            await syncRustSourcesToUI();
+            notify('已删除数据源', 'success');
+        } catch (err) {
+            notify(`删除失败: ${err.error || err.message || err}`, 'error');
+        }
+    }
+
+    async function syncSelectedAPIsToRust(enabledIds) {
+        const invoke = getTauriInvoke();
+        if (!invoke || !cachedRustSources.length) return;
+        const enabledSet = new Set(enabledIds || []);
+        const updated = cachedRustSources.map((s) => ({
+            ...s,
+            enabled: enabledSet.has(s.id)
+        }));
+        try {
+            await invoke('save_sources', { sources: updated });
+            cachedRustSources = updated;
+        } catch (err) {
+            console.warn('[RustSources] 同步启用状态失败:', err);
+        }
+    }
+
+    async function rustAggregateSearch(query) {
+        const invoke = getTauriInvoke();
+        if (!invoke) return null;
+        return invoke('aggregate_search', { query });
+    }
+
+    function installGlobalImageProxyFallback() {
+        document.addEventListener('error', async (event) => {
+            const target = event.target;
+            if (!target || target.tagName !== 'IMG') return;
+            const src = target.getAttribute('src') || '';
+            if (!src || !(src.startsWith('http://') || src.startsWith('https://'))) return;
+            if (target.dataset.rustProxied === '1') return;
+            target.dataset.rustProxied = '1';
+            const dataUrl = await proxyImageUrl(src);
+            if (dataUrl && dataUrl !== src) {
+                target.src = dataUrl;
+            }
+        }, true);
+    }
+
     async function syncRustSourcesToUI() {
         const invoke = getTauriInvoke();
         if (!invoke) {
@@ -34,6 +101,8 @@
 
         try {
             const sources = await invoke('list_sources');
+            cachedRustSources = sources;
+            renderRustSourcesManager(sources);
             // 同步到前端全局 API_SITES 与 selectedAPIs
             if (typeof API_SITES === 'object' && API_SITES !== null) {
                 Object.keys(API_SITES).forEach((k) => delete API_SITES[k]);
@@ -231,8 +300,12 @@
     window.proxyImageUrl = proxyImageUrl;
     window.addSingleRustSourceFromInput = addSingleRustSourceFromInput;
     window.playOpenDemoStream = playOpenDemoStream;
+    window.removeRustSource = removeRustSource;
+    window.syncSelectedAPIsToRust = syncSelectedAPIsToRust;
+    window.rustAggregateSearch = rustAggregateSearch;
 
     document.addEventListener('DOMContentLoaded', () => {
+        installGlobalImageProxyFallback();
         syncRustSourcesToUI();
     });
 })();
