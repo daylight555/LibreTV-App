@@ -15,6 +15,11 @@ struct AppState {
 }
 
 #[tauri::command]
+fn get_platform() -> &'static str {
+    std::env::consts::OS
+}
+
+#[tauri::command]
 async fn make_http_request(
     state: State<'_, AppState>,
     options: HttpRequestOptions,
@@ -293,6 +298,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            get_platform,
             make_http_request,
             search_videos,
             aggregate_search,

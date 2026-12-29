@@ -1,0 +1,177 @@
+/* =========================================================
+   LibreTV-App Plus — Desktop UI (Windows / macOS / Linux)
+   Scoped strictly to html[data-platform="desktop"]
+   ========================================================= */
+
+html[data-platform="desktop"] body {
+    padding-left: 224px;
+    padding-bottom: 0 !important;
+    background: radial-gradient(circle at top right, #181822 0%, #0b0b0f 55%);
+}
+
+html[data-platform="desktop"] #bottomNav {
+    display: none !important;
+}
+
+#desktopSidebar {
+    display: none;
+}
+
+html[data-platform="desktop"] #desktopSidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 224px;
+    background: rgba(14, 14, 18, 0.96);
+    border-right: 1px solid #24242c;
+    padding: 20px 14px;
+    z-index: 60;
+    user-select: none;
+    backdrop-filter: blur(12px);
+}
+
+.desktop-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 18px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #23232b;
+}
+
+.desktop-brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.desktop-brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.desktop-brand-sub {
+    font-size: 10px;
+    color: #9ca3af;
+    margin-top: 1px;
+}
+
+.desktop-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.desktop-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: #9ca3af;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.desktop-nav-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f9fafb;
+}
+
+.desktop-nav-item.active {
+    background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(139, 92, 246, 0.16));
+    border-color: rgba(236, 72, 153, 0.42);
+    color: #ffffff;
+}
+
+.desktop-nav-item svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.desktop-sidebar-footer {
+    padding: 12px 10px 4px;
+    border-top: 1px solid #23232b;
+    font-size: 11px;
+    color: #6b7280;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.desktop-rust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #f472b6;
+    background: rgba(236, 72, 153, 0.12);
+    border: 1px solid rgba(236, 72, 153, 0.28);
+    border-radius: 999px;
+    padding: 3px 9px;
+    width: fit-content;
+}
+
+/* Desktop wide canvas */
+html[data-platform="desktop"] .page-content.container {
+    max-width: 1440px !important;
+    padding-left: 32px !important;
+    padding-right: 32px !important;
+    padding-bottom: 36px !important;
+}
+
+/* Desktop 2-column Settings layout */
+html[data-platform="desktop"] #page-settings > div.space-y-5 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1200px !important;
+    align-items: start;
+}
+
+html[data-platform="desktop"] #page-settings > div.space-y-5 > * {
+    margin-top: 0 !important;
+}
+
+html[data-platform="desktop"] #page-settings > div.space-y-5 > :first-child {
+    grid-column: span 2;
+}
+
+@media (max-width: 1080px) {
+    html[data-platform="desktop"] #page-settings > div.space-y-5 {
+        grid-template-columns: 1fr;
+    }
+    html[data-platform="desktop"] #page-settings > div.space-y-5 > :first-child {
+        grid-column: span 1;
+    }
+}
+
+/* Desktop Player adjustments */
+html[data-platform="desktop"] body.dplayer-custom-fullscreen-mode {
+    padding-left: 0 !important;
+}
+
+html[data-platform="desktop"] body.dplayer-custom-fullscreen-mode #desktopSidebar {
+    display: none !important;
+}
+
+html[data-platform="desktop"] .player-header {
+    padding-left: 24px;
+    padding-right: 24px;
+    background: rgba(14, 14, 18, 0.9);
+}
