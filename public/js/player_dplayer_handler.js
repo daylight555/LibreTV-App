@@ -25,24 +25,41 @@ function initPlayer(videoUrl, sourceCode) {
     const hlsConfig = {
         debug: false,
         loader: adFilteringEnabled ? CustomHlsJsLoader : Hls.DefaultConfig.loader,
-        enableWorker: true, lowLatencyMode: false, backBufferLength: 90,
-        maxBufferLength: 30, maxMaxBufferLength: 60, maxBufferSize: 30 * 1000 * 1000,
-        maxBufferHole: 0.5, fragLoadingMaxRetry: 6, fragLoadingMaxRetryTimeout: 64000,
-        fragLoadingRetryDelay: 1000, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 1000,
-        levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 1000, startLevel: -1,
-        abrEwmaDefaultEstimate: 500000, abrBandWidthFactor: 0.95, abrBandWidthUpFactor: 0.7,
-        abrMaxWithRealBitrate: true, stretchShortVideoTrack: true, appendErrorMaxRetry: 5,
-        liveSyncDurationCount: 3, liveDurationInfinity: false
+        enableWorker: true,
+        lowLatencyMode: false,
+        backBufferLength: 30,
+        maxBufferLength: 60,
+        maxMaxBufferLength: 180,
+        maxBufferSize: 120 * 1000 * 1000,
+        maxBufferHole: 0.5,
+        capLevelToPlayerSize: true,
+        fragLoadingMaxRetry: 6,
+        fragLoadingMaxRetryTimeout: 64000,
+        fragLoadingRetryDelay: 1000,
+        manifestLoadingMaxRetry: 3,
+        manifestLoadingRetryDelay: 1000,
+        levelLoadingMaxRetry: 4,
+        levelLoadingRetryDelay: 1000,
+        startLevel: -1,
+        abrEwmaDefaultEstimate: 2000000,
+        abrBandWidthFactor: 0.8,
+        abrBandWidthUpFactor: 0.6,
+        abrMaxWithRealBitrate: true,
+        stretchShortVideoTrack: true,
+        appendErrorMaxRetry: 5,
+        liveSyncDurationCount: 3,
+        liveDurationInfinity: false
     };
     
     dp = new DPlayer({
         container: document.getElementById('player'),
-        autoplay: true, theme: '#00ccff', preload: 'auto', loop: false, lang: 'zh-cn', 
+        autoplay: true, theme: '#ec4899', preload: 'auto', loop: false, lang: 'zh-cn',
+        playbackSpeed: [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3],
         hotkey: true, mutex: true, volume: 0.7, screenshot: true, 
         preventClickToggle: false, airplay: true, chromecast: true,
         contextmenu: [
-            { text: '关于 LibreTV', link: 'https://github.com/LibreSpark/LibreTV' },
-            { text: '问题反馈', click: () => window.open('https://github.com/LibreSpark/LibreTV/issues', '_blank') }
+            { text: '关于 LibreTV-App Plus', link: 'https://github.com/daylight555/LibreTV-App' },
+            { text: '问题反馈', click: () => window.open('https://github.com/daylight555/LibreTV-App/issues', '_blank') }
         ],
         video: {
             url: videoUrl,
@@ -73,10 +90,6 @@ function initPlayer(videoUrl, sourceCode) {
 
                     hls.loadSource(videoElement.src); // Use videoElement.src
                     hls.attachMedia(videoElement);
-                    
-                    const sourceElementForAirplay = document.createElement('source'); 
-                    sourceElementForAirplay.src = videoUrl; 
-                    videoElement.appendChild(sourceElementForAirplay); 
                     videoElement.disableRemotePlayback = false;
                     
                     hls.on(Hls.Events.MANIFEST_PARSED, function() { 
@@ -163,6 +176,12 @@ function initPlayer(videoUrl, sourceCode) {
             });
         }
 
+        // 恢复用户上次选择的倍速
+        const savedSpeed = parseFloat(localStorage.getItem('preferredPlaybackSpeed') || '1');
+        if (!Number.isNaN(savedSpeed) && savedSpeed > 0 && typeof window.setPlaybackSpeed === 'function') {
+            window.setPlaybackSpeed(savedSpeed, false);
+        }
+
         if(typeof setupProgressBarPreciseClicks === 'function') setupProgressBarPreciseClicks();
         setTimeout(saveToHistory, 3000);
         startProgressSaveInterval();
@@ -174,7 +193,9 @@ function initPlayer(videoUrl, sourceCode) {
     dp.on('seeked', function() { /* ... seeked logic ... */ });
     dp.on('ended', function() { /* ... ended logic ... */ });
     dp.on('timeupdate', function() { if (dp.video && dp.duration > 0 && isUserSeeking && dp.video.currentTime > dp.video.duration * 0.95) videoHasEnded = false; });
-    dp.on('playing', () => { if(dp.video) dp.video.addEventListener('dblclick', () => dp.fullScreen.toggle()); });
+    if (dp && dp.video) {
+        dp.video.ondblclick = () => dp.fullScreen.toggle();
+    }
 
     // Function to add custom video view mode settings
     function addCustomVideoViewSettings(playerInstance) {

@@ -79,9 +79,21 @@
                     上一集
                 </button>
                 <span class="text-gray-400" id="episodeInfo">加载中...</span>
-                <button onclick="toggleLandscapeFullscreen()" id="landscapeFsButton" class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-white text-sm rounded-lg transition-colors">
-                    横屏全屏
-                </button>
+                <div class="flex items-center gap-2">
+                    <select id="playbackSpeedSelect" onchange="setPlaybackSpeed(parseFloat(this.value))" aria-label="播放倍速" class="px-2.5 py-2 bg-[#222] hover:bg-[#333] border border-[#333] text-white text-sm rounded-lg focus:outline-none focus:border-pink-500">
+                        <option value="0.5">0.5x</option>
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1.0x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2.0x</option>
+                        <option value="2.5">2.5x</option>
+                        <option value="3">3.0x</option>
+                    </select>
+                    <button onclick="toggleLandscapeFullscreen()" id="landscapeFsButton" class="px-3 py-2 bg-pink-600 hover:bg-pink-500 text-white text-sm rounded-lg transition-colors">
+                        横屏全屏
+                    </button>
+                </div>
                 <button onclick="playNextEpisode()" id="nextButton" class="px-4 py-2 bg-[#222] hover:bg-[#333] border border-[#333] rounded-lg transition-colors">
                     下一集
                     <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -355,6 +367,30 @@
             }
             window.location.href = 'index.html';
         }
+    </script>
+    <script>
+        function setPlaybackSpeed(rate, persist = true) {
+            if (!rate || Number.isNaN(rate)) return;
+            try {
+                if (typeof dp !== 'undefined' && dp && typeof dp.speed === 'function') {
+                    dp.speed(rate);
+                }
+                const video = document.querySelector('video');
+                if (video) {
+                    video.playbackRate = rate;
+                }
+                const sel = document.getElementById('playbackSpeedSelect');
+                if (sel && sel.value !== String(rate)) {
+                    sel.value = String(rate);
+                }
+                if (persist) {
+                    localStorage.setItem('preferredPlaybackSpeed', String(rate));
+                }
+            } catch (e) {
+                console.warn('[Player] 设置倍速失败:', e);
+            }
+        }
+        window.setPlaybackSpeed = setPlaybackSpeed;
     </script>
     <script src="js/tv_navigation.js"></script>
 </body>
