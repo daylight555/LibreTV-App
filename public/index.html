@@ -178,10 +178,23 @@
                             <input id="subscriptionUrlInput" type="url" placeholder="输入远程订阅 JSON URL (https://...)" class="flex-1 bg-[#111] border border-[#333] text-white text-xs px-2.5 py-1.5 rounded focus:outline-none focus:border-pink-500">
                             <button onclick="importSubscriptionFromInput()" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white text-xs rounded whitespace-nowrap">拉取订阅</button>
                         </div>
+                        <div class="flex space-x-2">
+                            <input id="newSourceNameInput" type="text" placeholder="源名称" class="w-24 bg-[#111] border border-[#333] text-white text-xs px-2 py-1.5 rounded focus:outline-none focus:border-pink-500">
+                            <input id="newSourceUrlInput" type="url" placeholder="苹果CMS接口地址 (https://...)" class="flex-1 bg-[#111] border border-[#333] text-white text-xs px-2 py-1.5 rounded focus:outline-none focus:border-pink-500">
+                            <button onclick="addSingleRustSourceFromInput()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs rounded whitespace-nowrap">添加</button>
+                        </div>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="importRustSourcesFile()" class="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white text-xs rounded">导入源 JSON</button>
                             <button onclick="exportRustSourcesFile()" class="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white text-xs rounded">导出源 JSON</button>
                             <button onclick="probeAllRustSources()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs rounded">一键测速</button>
+                        </div>
+                        <div class="pt-1 border-t border-[#262626]">
+                            <p class="text-[11px] text-gray-400 mb-1.5">开源公开测试流（用于验证播放器与全屏）：</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="playOpenDemoStream('Big Buck Bunny (HLS 开源测试)', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8')" class="px-2 py-1 bg-[#222] hover:bg-[#333] text-pink-300 text-[11px] rounded">▶ Big Buck Bunny</button>
+                                <button onclick="playOpenDemoStream('Sintel (Blender 开源短片)', 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8')" class="px-2 py-1 bg-[#222] hover:bg-[#333] text-pink-300 text-[11px] rounded">▶ Sintel 开源片</button>
+                                <button onclick="playOpenDemoStream('Tears of Steel (4K 开源测试)', 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8')" class="px-2 py-1 bg-[#222] hover:bg-[#333] text-pink-300 text-[11px] rounded">▶ Tears of Steel</button>
+                            </div>
                         </div>
                         <div id="probeResultsList" class="bg-[#121212] rounded p-2 max-h-32 overflow-y-auto empty:hidden"></div>
                     </div>

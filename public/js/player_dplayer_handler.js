@@ -405,7 +405,10 @@ function initPlayer(videoUrl, sourceCode) {
             try {
                 let success = false;
                 if (window.__TAURI__ && window.__TAURI__.window) {
-                    if (window.__TAURI__.window.appWindow) { 
+                    if (typeof window.__TAURI__.window.getCurrentWindow === 'function') {
+                        await window.__TAURI__.window.getCurrentWindow().setFullscreen(true);
+                        success = true;
+                    } else if (window.__TAURI__.window.appWindow) { 
                         await window.__TAURI__.window.appWindow.setFullscreen(true);
                         success = true;
                     } else if (window.__TAURI__.window.getCurrent) { 
@@ -455,7 +458,10 @@ function initPlayer(videoUrl, sourceCode) {
             try {
                 let success = false;
                 if (window.__TAURI__ && window.__TAURI__.window) {
-                    if (window.__TAURI__.window.appWindow) {
+                    if (typeof window.__TAURI__.window.getCurrentWindow === 'function') {
+                        await window.__TAURI__.window.getCurrentWindow().setFullscreen(false);
+                        success = true;
+                    } else if (window.__TAURI__.window.appWindow) {
                         await window.__TAURI__.window.appWindow.setFullscreen(false);
                         success = true;
                     } else if (window.__TAURI__.window.getCurrent) {

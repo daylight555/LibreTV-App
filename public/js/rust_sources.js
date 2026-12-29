@@ -182,12 +182,55 @@
         }
     }
 
+    async function addSingleRustSourceFromInput() {
+        const invoke = getTauriInvoke();
+        if (!invoke) {
+            notify('当前非 Tauri 客户端环境，请确保以桌面/移动端客户端运行', 'error');
+            return;
+        }
+        const nameEl = document.getElementById('newSourceNameInput');
+        const urlEl = document.getElementById('newSourceUrlInput');
+        const name = nameEl ? nameEl.value.trim() : '';
+        const apiUrl = urlEl ? urlEl.value.trim() : '';
+        if (!name || !apiUrl || !(apiUrl.startsWith('http://') || apiUrl.startsWith('https://'))) {
+            notify('请填写源名称和有效的 http(s):// 接口地址', 'error');
+            return;
+        }
+        const id = 'src_' + Date.now();
+        const rawJson = JSON.stringify([{ id, name, api_url: apiUrl, api_type: 'json', enabled: true }]);
+        try {
+            await invoke('import_sources_json', { rawJson });
+            if (nameEl) nameEl.value = '';
+            if (urlEl) urlEl.value = '';
+            await syncRustSourcesToUI();
+            notify(`已添加数据源「${name}」`, 'success');
+        } catch (err) {
+            notify(`添加失败: ${err.error || err.message || err}`, 'error');
+        }
+    }
+
+    function playOpenDemoStream(title, streamUrl) {
+        const episodes = [streamUrl];
+        localStorage.setItem('currentEpisodes', JSON.stringify(episodes));
+        localStorage.setItem('currentVideoTitle', title);
+        localStorage.setItem('currentEpisodeIndex', '0');
+        const params = new URLSearchParams({
+            url: streamUrl,
+            title,
+            index: '0',
+            source: '公开开源演示流'
+        });
+        window.location.href = `player.html?${params.toString()}`;
+    }
+
     window.syncRustSourcesToUI = syncRustSourcesToUI;
     window.importSubscriptionFromInput = importSubscriptionFromInput;
     window.importRustSourcesFile = importRustSourcesFile;
     window.exportRustSourcesFile = exportRustSourcesFile;
     window.probeAllRustSources = probeAllRustSources;
     window.proxyImageUrl = proxyImageUrl;
+    window.addSingleRustSourceFromInput = addSingleRustSourceFromInput;
+    window.playOpenDemoStream = playOpenDemoStream;
 
     document.addEventListener('DOMContentLoaded', () => {
         syncRustSourcesToUI();
