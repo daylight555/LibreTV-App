@@ -13,7 +13,9 @@
 [![Platforms](https://img.shields.io/badge/Platforms-Win%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078d4?style=flat-square)](https://github.com/daylight555/LibreTV-App/releases)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](LICENSE)
 
-[**下载最新版本 (Releases)**](https://github.com/daylight555/LibreTV-App/releases) · [**查看更新日志**](CHANGELOG.md) · [**提交问题 / 建议**](https://github.com/daylight555/LibreTV-App/issues)
+[**下载 Windows 版（EXE · 3.3 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_x64-setup.exe) · [**下载 macOS Apple Silicon（DMG · 4.6 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_aarch64.dmg) · [**下载 macOS Intel（DMG · 4.7 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_x64.dmg) · [**下载 Android 正式签名版（APK · 26.5 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App-Plus_v2.0.0-alpha.2_app-universal-release.apk) · [**下载 Linux（DEB · 4.8 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_amd64.deb)
+
+[全部历史版本 (Releases)](https://github.com/daylight555/LibreTV-App/releases) · [更新日志](CHANGELOG.md) · [问题反馈](https://github.com/daylight555/LibreTV-App/issues)
 
 </div>
 
@@ -46,11 +48,11 @@
 
 ## 快速上手
 
-1. 前往 [Releases](https://github.com/daylight555/LibreTV-App/releases) 下载对应平台安装包：
-   - **Windows**：`.msi` 或 `.exe`（NSIS）直接安装。
-   - **macOS**：`.dmg` 拖入应用程序；若首次打开提示“无法验证开发者”，在终端执行 `xattr -cr "/Applications/LibreTV-App Plus.app"`。
-   - **Linux**：`.AppImage` 或 `.deb`（基于 Ubuntu 22.04 构建）。
-   - **Android**：下载 `.apk` 安装（现代设备优先选择 `arm64`）。
+1. 直接下载对应平台最新安装包（当前版本 **`v2.0.0-alpha.2`**）：
+   - **Windows**：[**下载 `.exe` 安装包（3.3 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_x64-setup.exe) 直接安装。
+   - **macOS**：[**Apple Silicon `.dmg`（4.6 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_aarch64.dmg) / [**Intel `.dmg`（4.7 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_x64.dmg) 拖入应用程序；若首次打开提示“无法验证开发者”，在终端执行 `xattr -cr "/Applications/LibreTV-App Plus.app"`。
+   - **Android（手机 / 平板 / TV）**：[**下载正式签名 `.apk`（26.5 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App-Plus_v2.0.0-alpha.2_app-universal-release.apk) 直接安装。
+   - **Linux**：[**下载 `.deb`（4.8 MB）**](https://github.com/daylight555/LibreTV-App/releases/download/v2.0.0-alpha.2/LibreTV-App.Plus_2.0.0-alpha.2_amd64.deb) 或前往 [Releases](https://github.com/daylight555/LibreTV-App/releases/tag/v2.0.0-alpha.2) 下载 `.AppImage`。
 2. 首次打开应用为空壳状态，进入 **「设置 → 数据源设置（Rust 空壳引擎）」**：
    - 粘贴你的远程订阅 JSON 地址点击 **「拉取订阅」**，或点击 **「导入源 JSON」** 导入本地配置。
    - 点击 **「一键测速」** 查看各数据源延迟与可用状态。
